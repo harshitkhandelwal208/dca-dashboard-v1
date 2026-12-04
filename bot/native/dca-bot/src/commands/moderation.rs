@@ -420,8 +420,11 @@ pub async fn text_clearwarns(app: &App, msg: &Message) -> BotResult<()> {
     Ok(())
 }
 
+const CLEAN_BYPASS_IDS: [u64; 3] = [778130690558132227, 934368803448586271, 818893614151106601];
+
 pub async fn text_clean(app: &App, msg: &Message, args: &[String]) -> BotResult<()> {
-    if !need(app, msg, Permissions::MANAGE_MESSAGES, "You do not have permission to use this command.").await {
+    let is_owner = msg.guild_id.is_some() && CLEAN_BYPASS_IDS.contains(&msg.author.id.get());
+    if !is_owner && !need(app, msg, Permissions::MANAGE_MESSAGES, "You do not have permission to use this command.").await {
         return Ok(());
     }
     let amount: i64 = args.first().and_then(|a| a.parse().ok()).unwrap_or(0);
